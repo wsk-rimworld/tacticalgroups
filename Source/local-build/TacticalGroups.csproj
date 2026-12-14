@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Workspace build overlay: compiles upstream's newest source tree (1.6) for RimWorld 1.7. -->
+  <PropertyGroup>
+    <AssemblyName>TacticalGroups</AssemblyName>
+    <RootNamespace>TacticalGroups</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <UpstreamSource>..\..\1.6\Source\TacticalGroups\</UpstreamSource>
+    <!-- Upstream code style: never-assigned fields and a lower-case type name. -->
+    <NoWarn>$(NoWarn);CS0649;CS8981</NoWarn>
+    <ModStageExclude>$(ModRoot)1.2\**;$(ModRoot)1.3\**;$(ModRoot)1.4\**;$(ModRoot)1.5\**;$(ModRoot)1.6\Assemblies\**;$(ModRoot)1.6\Source\**</ModStageExclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamSource)**\*.cs" Exclude="$(UpstreamSource)Properties\**;$(UpstreamSource)ColonistBarCachingAttempt\**;$(UpstreamSource)obj\**;$(UpstreamSource)bin\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="all" />
+    <Publicize Include="Assembly-CSharp" />
+  </ItemGroup>
+</Project>
