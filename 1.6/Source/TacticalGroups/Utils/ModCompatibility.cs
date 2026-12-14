@@ -5,11 +5,38 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using Verse;
-using CompatUtils;
 using RimWorld;
 
 namespace TacticalGroups
 {
+	// Replaces the shared CompatUtils.dll, which clashes with other mods shipping a different build of it.
+	internal static class Compatibility
+	{
+		public static bool IsModActive(string packageId) => ModsConfig.IsActive(packageId);
+
+		public static MethodInfo GetConsistentMethod(string packageId, string typeName, string methodName, Type[] parameters, bool logError = false) =>
+			GetConsistentMethod(packageId, typeName + ":" + methodName, parameters, logError);
+
+		public static MethodInfo GetConsistentMethod(string packageId, string typeColonMethodName, Type[] parameters, bool logError = false)
+		{
+			if (!IsModActive(packageId))
+			{
+				return null;
+			}
+			var method = AccessTools.Method(typeColonMethodName, parameters) ?? AccessTools.Method(typeColonMethodName);
+			var actual = method?.GetParameters().Select(p => p.ParameterType.IsByRef ? p.ParameterType.GetElementType() : p.ParameterType);
+			if (actual != null && actual.SequenceEqual(parameters))
+			{
+				return method;
+			}
+			if (logError)
+			{
+				Log.Error($"[Colony Groups] Failed to support {packageId}: {typeColonMethodName} is missing or has changed parameters.");
+			}
+			return null;
+		}
+	}
+
 	[StaticConstructorOnStartup]
 	public static class ModCompatibility
 	{
